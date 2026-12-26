@@ -494,7 +494,7 @@ body[data-mode="quick"] #quickView { display: block; }
 .qt-final-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
 .qt-final-title { font-size: 13px; font-weight: 800; opacity: .92; }
 .qt-final-eq { margin-left: auto; font-size: 12px; font-weight: 700; opacity: .84; font-variant-numeric: tabular-nums; }
-.qt-factors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.qt-factors { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.45fr) minmax(0, .9fr) minmax(0, .9fr); gap: 6px; }
 .qt-factor { background: rgba(255, 255, 255, .11); border: 1px solid rgba(255, 255, 255, .2); border-radius: 12px; padding: 6px 3px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
 .qt-factor-lbl { font-size: 11px; font-weight: 750; opacity: .88; white-space: nowrap; }
 .qt-factor-lbl small { font-size: 9.5px; opacity: .85; }
@@ -502,6 +502,10 @@ body[data-mode="quick"] #quickView { display: block; }
 .qt-factor-in { width: 100%; max-width: 74px; height: 36px; border-radius: 9px; border: 1.5px solid rgba(255, 255, 255, .38); background: rgba(255, 255, 255, .14); color: #fff; text-align: center; font-size: 17px; font-weight: 850; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; padding: 0 2px; }
 .qt-factor-in::-webkit-inner-spin-button, .qt-factor-in::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .qt-factor-in:focus { outline: 2.5px solid #ffffff; outline-offset: 1px; background: rgba(255, 255, 255, .24); }
+.qt-p-expr { display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; min-width: 0; height: 36px; }
+.qt-p-paren { font-size: 19px; font-weight: 800; line-height: 1; opacity: .95; flex: none; }
+.qt-p-one { font-size: 14px; font-weight: 850; line-height: 1; opacity: .95; white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
+.qt-p-in { flex: 0 1 56px; width: 56px; min-width: 0; max-width: 56px; }
 .qt-r-line { display: flex; align-items: baseline; gap: 6px 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .2); }
 .qt-r-sub { font-size: 12px; font-weight: 650; opacity: .82; font-variant-numeric: tabular-nums; }
 .qt-r-main { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
@@ -608,6 +612,7 @@ body[data-mode="quick"] #quickView { display: block; }
   .qt-final { padding: 10px 11px 10px; }
   .qt-final-head { margin-bottom: 7px; }
   .qt-factor-in { height: 38px; font-size: 16px; }
+  .qt-p-expr { height: 38px; }
   .qt-r-line { margin-top: 8px; padding-top: 7px; }
   .qt-final-note { margin-top: 5px; }
   .qt-ded-btn { padding: 7px 8px; gap: 5px; min-height: 54px; }
@@ -697,9 +702,14 @@ body[data-mode="quick"] #quickView { display: block; }
             <span class="qt-factor-lbl">D <small>Σ÷3</small></span>
             <b class="qt-factor-val" id="qtFxD">0.00</b>
           </div>
-          <label class="qt-factor">
-            <span class="qt-factor-lbl">P배수 <small>(1+P)</small></span>
-            <input type="number" class="qt-factor-in" id="qtP" inputmode="decimal" min="0" max="9.99" step="0.01" value="1.00" aria-label="P배수 (1+P), 기본 1.00">
+          <label class="qt-factor qt-factor-p">
+            <span class="qt-factor-lbl">P (프젠)</span>
+            <span class="qt-p-expr">
+              <span class="qt-p-paren" aria-hidden="true">(</span>
+              <span class="qt-p-one" aria-hidden="true">1 +</span>
+              <input type="number" class="qt-factor-in qt-p-in" id="qtP" inputmode="decimal" min="0" max="9.99" step="0.01" value="1.00" aria-label="P (프젠), 기본 1.00 — (1 + P)로 계산">
+              <span class="qt-p-paren" aria-hidden="true">)</span>
+            </span>
           </label>
           <label class="qt-factor">
             <span class="qt-factor-lbl">Q</span>
@@ -711,10 +721,10 @@ body[data-mode="quick"] #quickView { display: block; }
           </label>
         </div>
         <div class="qt-r-line" aria-live="polite">
-          <div class="qt-r-sub" id="qtRSub">0.00 × 1.00 × 1.00 × 1.00</div>
+          <div class="qt-r-sub" id="qtRSub">0.00 × (1 + 1.00) × 1.00 × 1.00 = 0.00</div>
           <div class="qt-r-main"><span>최종 점수 <b>R</b></span><b class="qt-r-val" id="qtR">0.00</b></div>
         </div>
-        <p class="qt-final-note" id="qtFinalNote">P배수·Q·M 기본값은 모두 1.00 — 기본 상태에서는 최종 점수 R = D 입니다.</p>
+        <p class="qt-final-note" id="qtFinalNote">P·Q·M 기본값은 모두 1.00 — R = D × (1 + P) × Q × M 으로 계산됩니다. 미스·브레이크를 누르면 M이 자동 계산됩니다.</p>
       </section>
 
       <section class="qt-grid" id="qtKeypad" aria-label="레벨 선택 버튼"></section>
@@ -2720,7 +2730,7 @@ const SKILLS = [
    - 레벨별 횟수:  ijru-qtap.v1.lv.<레벨>  (레벨당 키 하나)
    - 되돌리기 기록: ijru-qtap.v1.hist
    - 미스·브레이크 횟수: ijru-qtap.v1.miss / .brk
-   - P배수(1+P)·Q·M 배수: ijru-qtap.v1.pfactor / .q / .m  (+ .mauto)
+   - P(프젠)·Q·M: ijru-qtap.v1.p / .q / .m  (+ .mauto) — 예전 .pfactor 키는 읽지 않는다
    버튼(3×3)과 점수표(L0.5~L8)는 같은 횟수(counts)를 보며 실시간으로 동기화된다.
    합계 Σ, D(= Σ ÷ 3), 최종 R(= D × (1+P) × Q × M)을 항상 함께 표시한다. */
 (function () {
@@ -2744,7 +2754,7 @@ const SKILLS = [
   var HIST_KEY = 'ijru-qtap.v1.hist';
   var MISS_KEY = 'ijru-qtap.v1.miss';
   var BRK_KEY = 'ijru-qtap.v1.brk';
-  var P_KEY = 'ijru-qtap.v1.pfactor';
+  var P_KEY = 'ijru-qtap.v1.p';
   var Q_KEY = 'ijru-qtap.v1.q';
   var M_KEY = 'ijru-qtap.v1.m';
   var MAUTO_KEY = 'ijru-qtap.v1.mauto';
@@ -2758,7 +2768,7 @@ const SKILLS = [
   var history = [];
   var misses = 0;
   var brks = 0;
-  var pFactor = DEFAULT_FACTOR;  // P배수 (1 + P)
+  var pVal = DEFAULT_FACTOR;     // P (프젠) — R = D × (1 + P) × Q × M
   var qFactor = DEFAULT_FACTOR;  // Q
   var mFactor = DEFAULT_FACTOR;  // M
   var mAuto = true;              // true면 미스·브레이크 횟수로 M을 자동 계산
@@ -2787,8 +2797,8 @@ const SKILLS = [
   }
   /* 합계(센트) → D = Σ ÷ 3 (소수 둘째 자리 반올림) */
   function dFromCents(totalCents) { return Math.round(totalCents / 3) / 100; }
-  /* 최종 R = D × (1+P) × Q × M */
-  function rFromD(d) { return Math.max(0, round2(d * pFactor * qFactor * mFactor)); }
+  /* 최종 R = D × (1 + P) × Q × M */
+  function rFromD(d) { return Math.max(0, round2(d * (1 + pVal) * qFactor * mFactor)); }
 
   /* ---------- 저장 ---------- */
   function readNum(key, def, min, max) {
@@ -2813,7 +2823,7 @@ const SKILLS = [
     }
     misses = Math.round(readNum(MISS_KEY, 0, 0, MAX_DED));
     brks = Math.round(readNum(BRK_KEY, 0, 0, MAX_DED));
-    pFactor = readNum(P_KEY, DEFAULT_FACTOR, 0, 9.99);
+    pVal = readNum(P_KEY, DEFAULT_FACTOR, 0, 9.99);
     qFactor = readNum(Q_KEY, DEFAULT_FACTOR, 0, 9.99);
     mFactor = readNum(M_KEY, DEFAULT_FACTOR, 0, 9.99);
     var ma = null;
@@ -2835,7 +2845,7 @@ const SKILLS = [
   }
   function saveFactors() {
     try {
-      localStorage.setItem(P_KEY, String(pFactor));
+      localStorage.setItem(P_KEY, String(pVal));
       localStorage.setItem(Q_KEY, String(qFactor));
       localStorage.setItem(M_KEY, String(mFactor));
       localStorage.setItem(MAUTO_KEY, mAuto ? '1' : '0');
@@ -2872,7 +2882,7 @@ const SKILLS = [
     history = [];
     misses = 0;
     brks = 0;
-    pFactor = DEFAULT_FACTOR;
+    pVal = DEFAULT_FACTOR;
     qFactor = DEFAULT_FACTOR;
     mFactor = DEFAULT_FACTOR;
     mAuto = true;
@@ -2928,14 +2938,14 @@ const SKILLS = [
 
     // 최종 점수 공식 줄
     if (fxDEl) fxDEl.textContent = dStr;
-    if (pIn && document.activeElement !== pIn) pIn.value = pFactor.toFixed(2);
+    if (pIn && document.activeElement !== pIn) pIn.value = pVal.toFixed(2);
     if (qIn && document.activeElement !== qIn) qIn.value = qFactor.toFixed(2);
     if (mIn && document.activeElement !== mIn) mIn.value = mFactor.toFixed(2);
-    if (rSubEl) rSubEl.textContent = dStr + ' × ' + pFactor.toFixed(2) + ' × ' + qFactor.toFixed(2) + ' × ' + mFactor.toFixed(2) + ' = ' + rStr;
+    if (rSubEl) rSubEl.textContent = dStr + ' × (1 + ' + pVal.toFixed(2) + ') × ' + qFactor.toFixed(2) + ' × ' + mFactor.toFixed(2) + ' = ' + rStr;
     if (rEl) rEl.textContent = rStr;
     if (noteEl) {
       noteEl.textContent = mAuto
-        ? 'P배수·Q·M 기본값은 모두 1.00 — 기본 상태에서는 최종 점수 R = D 입니다. 미스·브레이크를 누르면 M이 자동 계산됩니다.'
+        ? 'P·Q·M 기본값은 모두 1.00 — R = D × (1 + P) × Q × M 으로 계산됩니다. 미스·브레이크를 누르면 M이 자동 계산됩니다.'
         : 'M을 직접 입력했습니다 (수동값 유지). 미스·브레이크 버튼을 누르면 M이 자동 계산값으로 바뀝니다.';
     }
 
@@ -2956,7 +2966,7 @@ const SKILLS = [
     }
 
     var empty = totalCount === 0 && misses === 0 && brks === 0 && history.length === 0 &&
-      pFactor === DEFAULT_FACTOR && qFactor === DEFAULT_FACTOR && mFactor === DEFAULT_FACTOR;
+      pVal === DEFAULT_FACTOR && qFactor === DEFAULT_FACTOR && mFactor === DEFAULT_FACTOR;
     undoBtn.disabled = history.length === 0;
     resetBtn.disabled = empty;
     tableResetBtn.disabled = empty;
@@ -3077,16 +3087,16 @@ const SKILLS = [
     vibrate(8);
   }
 
-  /* 요인 입력(P배수·Q·M) */
+  /* 요인 입력(P(프젠)·Q·M) */
   function onFactorInput(t) {
     var v = parseFloat(t.value);
-    if (t === pIn) { if (isFinite(v)) { pFactor = Math.max(0, Math.min(9.99, v)); saveFactors(); } }
+    if (t === pIn) { if (isFinite(v)) { pVal = Math.max(0, Math.min(9.99, v)); saveFactors(); } }
     else if (t === qIn) { if (isFinite(v)) { qFactor = Math.max(0, Math.min(9.99, v)); saveFactors(); } }
     else if (t === mIn) { if (isFinite(v)) { mFactor = Math.max(0, Math.min(9.99, v)); mAuto = false; saveFactors(); } }
     render(t);
   }
   function onFactorChange(t) {
-    if (t === pIn) pIn.value = pFactor.toFixed(2);
+    if (t === pIn) pIn.value = pVal.toFixed(2);
     else if (t === qIn) qIn.value = qFactor.toFixed(2);
     else if (t === mIn) mIn.value = mFactor.toFixed(2);
     render();

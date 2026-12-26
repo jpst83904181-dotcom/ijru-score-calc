@@ -1,7 +1,7 @@
 /* IJRU 프리스타일 점수계산기 — 서비스 워커 (오프라인 캐시)
    전략: 페이지 이동(index.html)은 network-first → 오프라인 시 캐시 폴백,
    그 외 정적 파일은 stale-while-revalidate (캐시 즉시 응답 + 백그라운드 갱신). */
-const CACHE_NAME = 'ijru-score-calc-cache-v2';
+const CACHE_NAME = 'ijru-score-calc-cache-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
