@@ -116,7 +116,7 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 .icon-btn:hover { background: var(--accent-soft); }
 
 /* ---------- Sticky score bar ---------- */
-.scorebar { position: sticky; top: 0; z-index: 40; background: var(--final-grad); color: #fff; box-shadow: 0 6px 22px rgba(8, 22, 55, .28); }
+.scorebar { position: sticky; top: 58px; z-index: 40; background: var(--final-grad); color: #fff; box-shadow: 0 6px 22px rgba(8, 22, 55, .28); }
 .scorebar-inner { max-width: 1440px; margin: 0 auto; padding: 9px 16px; display: flex; align-items: center; gap: 14px; }
 .sb-r-wrap { flex: none; }
 .sb-label { font-size: 11px; font-weight: 700; letter-spacing: .4px; opacity: .78; text-transform: uppercase; }
@@ -126,6 +126,11 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 .sb-chip { background: rgba(255, 255, 255, .11); border: 1px solid rgba(255, 255, 255, .17); border-radius: 11px; padding: 4px 10px 5px; font-size: 11px; line-height: 1.25; white-space: nowrap; }
 .sb-chip b { display: block; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sb-meta { margin-left: auto; font-size: 12px; font-weight: 600; opacity: .86; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.sb-right { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sb-right .sb-meta { margin-left: 0; }
+.sb-reset { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .45); background: #c23636; color: #ffffff; font-weight: 850; font-size: 14px; letter-spacing: -.1px; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; transition: transform .08s, background .12s; }
+.sb-reset:hover { background: #d84545; }
+.sb-reset:active { transform: scale(.96); }
 
 /* ---------- Layout ---------- */
 .layout { max-width: 1440px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(360px, 5fr) minmax(420px, 6fr); gap: 16px; align-items: start; }
@@ -394,7 +399,7 @@ details.help[open] summary::after { content: "−"; }
 .mobile-tabs { display: none; }
 
 @media (min-width: 1041px) {
-  .col-entry { position: sticky; top: 86px; align-self: start; }
+  .col-entry { position: sticky; top: 136px; align-self: start; }
   .col-entry .card { margin-bottom: 0; }
 }
 
@@ -447,11 +452,173 @@ details.help[open] summary::after { content: "−"; }
 
 @media print {
   body { background: #fff; }
-  .app-header, .mobile-tabs, .col-entry, .item-btns, .btn, .icon-btn, .switch, .toast { display: none !important; }
+  .app-header, .mode-tabs, .quick-view, .mobile-tabs, .col-entry, .item-btns, .btn, .icon-btn, .switch, .toast { display: none !important; }
   .scorebar { position: static; box-shadow: none; }
   .layout { display: block; padding: 0; }
   body[data-mtab="entry"] #colScore, body[data-mtab="score"] #colScore { display: block !important; }
   .card { box-shadow: none; break-inside: avoid; }
+}
+
+/* ========== 최상단 화면 전환 탭 (⚡ 버튼 채점 / 🧮 프리스타일 계산기) ========== */
+.mode-tabs { position: sticky; top: 0; z-index: 50; height: 58px; background: var(--card); border-bottom: 1px solid var(--line); box-shadow: 0 2px 10px rgba(10, 25, 60, .06); }
+.mode-tabs-inner { max-width: 620px; height: 100%; margin: 0 auto; padding: 0 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+.mode-tab { height: 44px; border-radius: 12px; border: 1.5px solid var(--line2); background: var(--card2); font-weight: 800; font-size: 14.5px; color: var(--ink); white-space: nowrap; padding: 0 6px; }
+.mode-tab:hover { border-color: var(--accent); }
+.mode-tab.active { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+
+/* ========== ⚡ 버튼 채점 + 자동 점수표 ========== */
+#quickView { display: none; }
+body[data-mode="quick"] .scorebar,
+body[data-mode="quick"] .layout,
+body[data-mode="quick"] .mobile-tabs { display: none; }
+body[data-mode="quick"] #quickView { display: block; }
+
+.qt-layout { max-width: 600px; margin: 0 auto; padding: 14px 12px calc(26px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.qt-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.qt-layout > * { min-width: 0; }
+
+/* 상단 점수판: Σ · D */
+.qt-board { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px 13px; box-shadow: var(--shadow); display: flex; align-items: flex-end; gap: 8px 18px; flex-wrap: wrap; position: relative; overflow: hidden; }
+.qt-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qt-stat-label { font-size: 12.5px; font-weight: 750; color: var(--muted); white-space: nowrap; }
+.qt-stat-label small { font-size: 11px; font-weight: 700; opacity: .85; margin-left: 3px; }
+.qt-score { font-family: "Barlow Condensed", "Pretendard", -apple-system, sans-serif; font-size: 48px; font-weight: 850; line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink); transition: transform 110ms ease; }
+.qt-score-d { color: var(--accent); }
+.qt-score.pop { transform: scale(1.07); }
+.qt-board-meta { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.qt-count-pill { font-size: 14px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 5px 11px; border-radius: 999px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qt-last { font-size: 12px; font-weight: 650; color: var(--muted); min-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 최종 점수 공식 줄: R = D × (1+P) × Q × M */
+.qt-final { background: var(--final-grad); color: #fff; border-radius: 18px; padding: 13px 14px 12px; box-shadow: var(--shadow); }
+.qt-final-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+.qt-final-title { font-size: 13px; font-weight: 800; opacity: .92; }
+.qt-final-eq { margin-left: auto; font-size: 12px; font-weight: 700; opacity: .84; font-variant-numeric: tabular-nums; }
+.qt-factors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.qt-factor { background: rgba(255, 255, 255, .11); border: 1px solid rgba(255, 255, 255, .2); border-radius: 12px; padding: 6px 3px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.qt-factor-lbl { font-size: 11px; font-weight: 750; opacity: .88; white-space: nowrap; }
+.qt-factor-lbl small { font-size: 9.5px; opacity: .85; }
+.qt-factor-val { font-size: 20px; font-weight: 850; font-variant-numeric: tabular-nums; line-height: 1.28; }
+.qt-factor-in { width: 100%; max-width: 74px; height: 36px; border-radius: 9px; border: 1.5px solid rgba(255, 255, 255, .38); background: rgba(255, 255, 255, .14); color: #fff; text-align: center; font-size: 17px; font-weight: 850; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; padding: 0 2px; }
+.qt-factor-in::-webkit-inner-spin-button, .qt-factor-in::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.qt-factor-in:focus { outline: 2.5px solid #ffffff; outline-offset: 1px; background: rgba(255, 255, 255, .24); }
+.qt-r-line { display: flex; align-items: baseline; gap: 6px 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .2); }
+.qt-r-sub { font-size: 12px; font-weight: 650; opacity: .82; font-variant-numeric: tabular-nums; }
+.qt-r-main { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
+.qt-r-main span { font-size: 13px; font-weight: 800; opacity: .92; }
+.qt-r-val { font-size: 34px; font-weight: 850; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; display: inline-block; transition: transform 110ms ease; }
+.qt-r-val.pop { transform: scale(1.07); }
+.qt-final-note { margin-top: 7px; font-size: 11px; font-weight: 600; opacity: .8; line-height: 1.42; }
+
+/* 3×3 레벨 패드 */
+.qt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.qt-key { position: relative; background: var(--card); border: 1.5px solid var(--line2); border-radius: 18px; padding: 12px 6px; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; box-shadow: var(--shadow-sm); color: var(--ink); transition: transform 80ms ease, background-color 80ms ease, border-color 120ms ease; touch-action: manipulation; }
+.qt-key:active { transform: scale(.94); background: var(--card2); border-color: var(--accent); }
+.qt-key.has-count { border-color: var(--accent); background: var(--accent-soft); }
+.qt-key-level { font-family: "Barlow Condensed", "Pretendard", -apple-system, sans-serif; font-size: 34px; font-weight: 850; line-height: 1; font-variant-numeric: tabular-nums; }
+.qt-key-pts { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.qt-key-badge { position: absolute; top: 7px; right: 7px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 850; display: none; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.qt-key.has-count .qt-key-badge { display: inline-flex; }
+
+/* 감점 체크: 미스 · 브레이크 */
+.qt-ded { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.qt-ded-btn { position: relative; min-height: 58px; border-radius: 16px; border: 1.5px solid var(--line2); background: var(--card); color: var(--ink); padding: 8px 10px; display: flex; align-items: center; gap: 7px; box-shadow: var(--shadow-sm); transition: transform 80ms ease, background-color 80ms ease, border-color 120ms ease; touch-action: manipulation; }
+.qt-ded-btn:active { transform: scale(.96); background: var(--card2); }
+.qt-ded-btn.has-count { border-color: var(--danger); background: var(--danger-soft); }
+.qt-ded-name { font-size: 16px; font-weight: 850; display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.qt-ded-name small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.qt-ded-pct { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--danger); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qt-ded-badge { min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line2); color: var(--muted); font-size: 13px; font-weight: 850; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.qt-ded-btn.has-count .qt-ded-badge { background: var(--danger); border-color: transparent; color: #fff; }
+[data-theme="dark"] .qt-ded-btn.has-count .qt-ded-badge { color: #1a0808; }
+
+/* 되돌리기 · 초기화 */
+.qt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.qt-btn { min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--card); color: var(--ink); font-weight: 800; font-size: 15.5px; box-shadow: var(--shadow-sm); transition: transform 80ms ease, background-color 80ms ease, opacity 120ms ease; touch-action: manipulation; padding: 0 8px; }
+.qt-btn:active:not(:disabled) { transform: scale(.96); background: var(--card2); }
+.qt-btn:disabled { opacity: .42; cursor: default; }
+.qt-btn-reset { color: var(--danger); }
+.qt-btn-reset.armed { background: var(--danger); color: #fff; border-color: var(--danger); font-size: 13.5px; }
+[data-theme="dark"] .qt-btn-reset.armed { color: #1a0808; }
+.qt-foot { text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+/* 자동 계산 점수표 */
+.qt-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 13px 10px 12px; }
+.qt-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 0 4px 8px; }
+.qt-card-head h2 { font-size: 16px; font-weight: 850; letter-spacing: -.2px; }
+.qt-card-head .sub { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 700; }
+.qt-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.qt-table thead th { font-size: 11.5px; color: var(--muted); font-weight: 800; text-align: center; padding: 5px 2px 6px; border-bottom: 1.5px solid var(--line2); }
+.qt-table thead th:first-child { width: 44px; }
+.qt-table thead th:nth-child(2) { width: 52px; }
+.qt-table thead th:last-child { width: 60px; }
+.qt-table tbody th, .qt-table tbody td { padding: 5px 2px; border-bottom: 1px dashed var(--line); text-align: center; }
+.qt-table tbody tr:last-child th, .qt-table tbody tr:last-child td { border-bottom: none; }
+.qt-lv { font-size: 17px; font-weight: 850; }
+.qt-pts { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.qt-ctrl { padding-left: 0 !important; padding-right: 0 !important; }
+.qt-stepper { display: inline-flex; align-items: center; gap: 3px; }
+.qt-step { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card2); color: var(--ink); font-size: 20px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.qt-step:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.qt-step:disabled { opacity: .32; cursor: not-allowed; }
+.qt-num { width: 46px; height: 44px; text-align: center; border-radius: 12px; border: 1.5px solid var(--line2); background: var(--card); color: var(--ink); font-size: 17px; font-weight: 850; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; padding: 0; }
+.qt-num::-webkit-inner-spin-button, .qt-num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.qt-num:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.qt-sub { font-size: 15px; font-weight: 850; color: var(--muted); }
+.qt-row.has-count .qt-sub, .qt-row.has-count .qt-lv { color: var(--accent); }
+
+.qt-summary { margin-top: 9px; padding: 10px 2px 2px; border-top: 1.5px solid var(--line2); }
+.qt-sum-count { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px; font-size: 12.5px; font-weight: 750; color: var(--muted); }
+.qt-sum-count b { font-size: 16px; font-weight: 850; color: var(--ink); font-variant-numeric: tabular-nums; }
+.qt-sum-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+.qt-sum-box { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 7px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.qt-sum-box span { font-size: 11px; font-weight: 750; color: var(--muted); white-space: nowrap; }
+.qt-sum-box span small { font-size: 9.5px; opacity: .85; }
+.qt-sum-box b { font-size: 20px; font-weight: 850; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.qt-sum-box-d { background: var(--accent-soft); border-color: transparent; }
+.qt-sum-box-d b { color: var(--accent); }
+.qt-sum-box-r { background: var(--final-grad); border-color: transparent; }
+.qt-sum-box-r span { color: rgba(255, 255, 255, .82); }
+.qt-sum-box-r b { color: #fff; }
+.qt-table-reset { width: 100%; margin-top: 9px; min-height: 48px; }
+
+.qt-float { position: fixed; pointer-events: none; font-size: 18px; font-weight: 850; color: var(--accent); transform: translate(-50%, -50%); animation: qtFloatUp 520ms ease-out forwards; z-index: 120; font-variant-numeric: tabular-nums; }
+@keyframes qtFloatUp { 0% { opacity: 1; transform: translate(-50%, -20%) scale(.9); } 100% { opacity: 0; transform: translate(-50%, -140%) scale(1.15); } }
+
+@media (min-width: 900px) {
+  .qt-layout { max-width: 980px; display: grid; grid-template-columns: minmax(380px, 470px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .qt-key { min-height: 100px; }
+  .qt-key-level { font-size: 38px; }
+  .qt-score { font-size: 54px; }
+  .qt-board { padding: 16px 18px 14px; }
+}
+@media (max-width: 640px) {
+  .mode-tab { font-size: 13.5px; padding: 0 4px; }
+  .mode-tabs-inner { padding: 0 10px; gap: 6px; }
+  .sb-right { gap: 6px; }
+  .sb-reset { padding: 0 11px; font-size: 13px; min-height: 44px; }
+  .qt-layout { padding: 8px 10px calc(20px + env(safe-area-inset-bottom)); gap: 8px; }
+  .qt-main { gap: 8px; }
+  .qt-board { padding: 11px 13px 10px; gap: 5px 12px; }
+  .qt-score { font-size: 44px; }
+  .qt-board-meta { order: 3; width: 100%; flex-direction: row; align-items: center; justify-content: space-between; margin-left: 0; }
+  .qt-grid { gap: 8px; }
+  .qt-key { min-height: 80px; padding: 8px 6px; }
+  .qt-key-level { font-size: 32px; }
+  .qt-final { padding: 10px 11px 10px; }
+  .qt-final-head { margin-bottom: 7px; }
+  .qt-factor-in { height: 38px; font-size: 16px; }
+  .qt-r-line { margin-top: 8px; padding-top: 7px; }
+  .qt-final-note { margin-top: 5px; }
+  .qt-ded-btn { padding: 7px 8px; gap: 5px; min-height: 54px; }
+  .qt-ded-name { font-size: 15px; }
+  .qt-step { width: 44px; height: 44px; }
+  .qt-num { width: 44px; height: 44px; }
+  .qt-table thead th:first-child { width: 38px; }
+  .qt-table thead th:nth-child(2) { width: 46px; }
+  .qt-table thead th:last-child { width: 56px; }
+  .qt-card { padding: 12px 8px 11px; }
+  .qt-sum-box b { font-size: 18px; }
 }
 
 </style>
@@ -463,7 +630,7 @@ details.help[open] summary::after { content: "−"; }
 <meta name="apple-mobile-web-app-title" content="점수계산기">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
-<body data-mtab="entry">
+<body data-mtab="entry" data-mode="calc">
 <header class="app-header">
   <div class="header-inner">
     <div class="brand">
@@ -475,6 +642,13 @@ details.help[open] summary::after { content: "−"; }
     </div>
   </div>
 </header>
+
+<nav class="mode-tabs" aria-label="계산기 화면 전환">
+  <div class="mode-tabs-inner" role="tablist">
+    <button type="button" class="mode-tab" role="tab" aria-selected="false" data-act="app-mode" data-val="quick" id="modeTabQuick">⚡ 버튼 채점</button>
+    <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-act="app-mode" data-val="calc" id="modeTabCalc">🧮 프리스타일 계산기</button>
+  </div>
+</nav>
 
 <section class="scorebar" aria-label="실시간 점수 요약">
   <div class="scorebar-inner">
@@ -488,7 +662,105 @@ details.help[open] summary::after { content: "−"; }
       <div class="sb-chip">필수 요소 Q<b id="sbQ">1</b></div>
       <div class="sb-chip">감점 M<b id="sbM">1.00</b></div>
     </div>
-    <div class="sb-meta" id="sbMeta"></div>
+    <div class="sb-right">
+      <div class="sb-meta" id="sbMeta"></div>
+      <button type="button" class="sb-reset" id="sbReset" data-act="routine-reset-all" title="현재 루틴의 기술·감점·프레젠테이션·필수 요소를 모두 초기화" aria-label="현재 루틴 전체 초기화">↺ 초기화</button>
+    </div>
+  </div>
+</section>
+
+<section class="quick-view" id="quickView" aria-label="⚡ 버튼 채점">
+  <div class="qt-layout">
+    <div class="qt-main">
+      <section class="qt-board" aria-live="polite">
+        <div class="qt-stat">
+          <div class="qt-stat-label">레벨 합계 Σ</div>
+          <div class="qt-score" id="qtScore">0.00</div>
+        </div>
+        <div class="qt-stat qt-stat-d">
+          <div class="qt-stat-label">D 점수 <small>Σ ÷ 3</small></div>
+          <div class="qt-score qt-score-d" id="qtD">0.00</div>
+        </div>
+        <div class="qt-board-meta">
+          <div class="qt-count-pill" id="qtCount">0개</div>
+          <div class="qt-last" id="qtLast">버튼을 눌러 시작</div>
+        </div>
+      </section>
+
+      <section class="qt-final" aria-label="최종 점수 공식">
+        <div class="qt-final-head">
+          <span class="qt-final-title">최종 점수 R</span>
+          <span class="qt-final-eq">R = D × (1+P) × Q × M</span>
+        </div>
+        <div class="qt-factors">
+          <div class="qt-factor qt-factor-d">
+            <span class="qt-factor-lbl">D <small>Σ÷3</small></span>
+            <b class="qt-factor-val" id="qtFxD">0.00</b>
+          </div>
+          <label class="qt-factor">
+            <span class="qt-factor-lbl">P배수 <small>(1+P)</small></span>
+            <input type="number" class="qt-factor-in" id="qtP" inputmode="decimal" min="0" max="9.99" step="0.01" value="1.00" aria-label="P배수 (1+P), 기본 1.00">
+          </label>
+          <label class="qt-factor">
+            <span class="qt-factor-lbl">Q</span>
+            <input type="number" class="qt-factor-in" id="qtQ" inputmode="decimal" min="0" max="9.99" step="0.01" value="1.00" aria-label="Q 배수, 기본 1.00">
+          </label>
+          <label class="qt-factor">
+            <span class="qt-factor-lbl">M</span>
+            <input type="number" class="qt-factor-in" id="qtM" inputmode="decimal" min="0" max="9.99" step="0.01" value="1.00" aria-label="M 배수, 기본 1.00">
+          </label>
+        </div>
+        <div class="qt-r-line" aria-live="polite">
+          <div class="qt-r-sub" id="qtRSub">0.00 × 1.00 × 1.00 × 1.00</div>
+          <div class="qt-r-main"><span>최종 점수 <b>R</b></span><b class="qt-r-val" id="qtR">0.00</b></div>
+        </div>
+        <p class="qt-final-note" id="qtFinalNote">P배수·Q·M 기본값은 모두 1.00 — 기본 상태에서는 최종 점수 R = D 입니다.</p>
+      </section>
+
+      <section class="qt-grid" id="qtKeypad" aria-label="레벨 선택 버튼"></section>
+
+      <section class="qt-ded" aria-label="감점 체크">
+        <button type="button" class="qt-ded-btn qt-ded-miss" id="qtMiss" data-act="qt-ded" data-key="miss" aria-label="미스 추가 (1회 5%, 2회 7.5%, 3회부터 각 10%) — 현재 0회">
+          <span class="qt-ded-name">미스 <small>Miss</small></span>
+          <span class="qt-ded-pct" id="qtMissPct">−0%</span>
+          <span class="qt-ded-badge" id="qtMissBadge">0</span>
+        </button>
+        <button type="button" class="qt-ded-btn qt-ded-brk" id="qtBrk" data-act="qt-ded" data-key="brk" aria-label="브레이크 추가 (회당 5%) — 현재 0회">
+          <span class="qt-ded-name">브레이크 <small>Break</small></span>
+          <span class="qt-ded-pct" id="qtBrkPct">−0%</span>
+          <span class="qt-ded-badge" id="qtBrkBadge">0</span>
+        </button>
+      </section>
+
+      <section class="qt-actions">
+        <button type="button" class="qt-btn" id="qtUndo" disabled>↩ 되돌리기</button>
+        <button type="button" class="qt-btn qt-btn-reset" id="qtReset" disabled>초기화</button>
+      </section>
+
+      <p class="qt-foot">공식 배점: 0.1 × 1.5^레벨 (소수 둘째 자리 반올림) · D = 합계 Σ ÷ 3 · R = D × (1+P) × Q × M</p>
+    </div>
+
+    <section class="qt-card" aria-labelledby="qtTableTitle">
+      <div class="qt-card-head">
+        <h2 id="qtTableTitle">📋 프리스타일 점수표</h2>
+        <span class="sub">⚡ 버튼 채점과 자동 동기화</span>
+      </div>
+      <table class="qt-table">
+        <thead>
+          <tr><th scope="col">레벨</th><th scope="col">배점</th><th scope="col">횟수</th><th scope="col">소계</th></tr>
+        </thead>
+        <tbody id="qtTableBody"></tbody>
+      </table>
+      <div class="qt-summary" aria-live="polite">
+        <div class="qt-sum-count"><span>총 개수</span><b id="qtSumCount">0개</b></div>
+        <div class="qt-sum-boxes">
+          <div class="qt-sum-box"><span>합계 Σ</span><b id="qtSumScore">0.00</b></div>
+          <div class="qt-sum-box qt-sum-box-d"><span>D 점수 <small>Σ÷3</small></span><b id="qtSumD">0.00</b></div>
+          <div class="qt-sum-box qt-sum-box-r"><span>최종 R</span><b id="qtSumR">0.00</b></div>
+        </div>
+      </div>
+      <button type="button" class="qt-btn qt-btn-reset qt-table-reset" id="qtTableReset" disabled>표 초기화</button>
+    </section>
   </div>
 </section>
 
@@ -759,6 +1031,7 @@ details.help[open] summary::after { content: "−"; }
           <tbody><tr><td><b>배점</b></td><td>0.00</td><td>0.12</td><td>0.15</td><td>0.23</td><td>0.34</td><td>0.51</td><td>0.76</td><td>1.14</td><td>1.71</td><td>2.56</td></tr></tbody>
         </table>
         <p>레벨 0.5는 다른 기술·가산에 더해지지 않고 별도로 계산합니다. 가산 결과가 9가 되어도 레벨 상한은 8입니다.</p>
+        <p>개수까지 자동으로 계산하는 점수표는 <button type="button" class="link-btn" data-act="app-mode" data-val="quick">⚡ 버튼 채점 · 자동 점수표</button> 탭에서 사용할 수 있습니다.</p>
         <h3>2. 최종 점수 R = D × (1 + P) × Q × M</h3>
         <p><b>난이도 D</b> — <span class="eq">D = (d_P + d_M + d_R) ÷ 3</span>. 파워·체조 심판 합계(d_P), 멀티플 심판 합계(d_M), 로프 조작 심판 합계(d_R)의 평균. 난이도 총점 상한은 없습니다. 이 앱은 한 기록 기준으로 계산하며, ‘단순 합계’ 모드에서는 D = 배점 합계 Σ를 씁니다.</p>
         <p><b>프레젠테이션 P</b> — 5개 항목 각 0~24점 × 가중치 합(0~24) × 0.05 → 0 ~ 1.20. 가중치: 엔터테인먼트 0.25 · 폼/실행 0.25 · 음악성 0.20 · 창의성 0.15 · 다양성/반복성 0.15.</p>
@@ -1396,6 +1669,17 @@ const SKILLS = [
       }
     }, 120);
   }
+  function saveNow() {
+    clearTimeout(ui.saveTimer);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: 1, routines: state.routines, currentId: state.currentId, theme: state.theme
+      }));
+      setSaveState('저장됨 ✓');
+    } catch (e) {
+      setSaveState('저장 불가 — JSON 백업을 사용하세요');
+    }
+  }
 
   /* ================= 토스트 · 다이얼로그 ================= */
   function toast(msg, kind) {
@@ -1942,6 +2226,34 @@ const SKILLS = [
     touch(r); save(); renderAll();
     toast('루틴 기술을 비웠어요');
   }
+  /* 현재 루틴 전체 초기화: 기술 목록 · 감점 · 프레젠테이션 · 필수 요소 설정 · 선수 이름을
+     새 루틴 기본값으로 되돌린다. 루틴 이름과 다른 루틴은 유지. 앱 내 모달로만 확인한다. */
+  async function resetCurrentRoutine() {
+    const r = cur();
+    const hasDed = r.deductions.miss || r.deductions.brk || r.deductions.time || r.deductions.space;
+    const changed = r.items.length > 0 || hasDed || r.presentation.touched || r.presentation.enabled === false ||
+      r.division !== 'senior' || r.athlete || r.options.dMode !== 'official' || r.options.dupExclude === false;
+    const msg = '현재 루틴 「' + r.name + '」을 처음 상태로 되돌릴까요?\n' +
+      '• 기술 목록 ' + r.items.length + '개 삭제\n' +
+      '• 감점 · 프레젠테이션 · 필수 요소 설정 초기화\n' +
+      '• 다른 루틴과 루틴 이름은 그대로 유지' +
+      (changed ? '' : '\n\n(지금은 이미 초기 상태입니다)');
+    if (!(await uiConfirm(msg, { title: '현재 루틴 초기화', okText: '초기화' }))) return;
+    const fresh = newRoutineData(r.name);
+    Object.assign(r, fresh, {
+      id: r.id, name: r.name, createdAt: r.createdAt, updatedAt: Date.now()
+    });
+    ui.expandedId = null;
+    ui.manual = { area: 'rope', level: 1, mods: {} };
+    const memoEl = $('#manualMemo');
+    if (memoEl) memoEl.value = '';
+    const si = $('#searchInput');
+    if (si) { ui.query = ''; si.value = ''; }
+    ui.filter = 'all';
+    saveNow();
+    renderAll();
+    toast('현재 루틴을 초기화했어요 · 점수 0.00');
+  }
 
   /* ================= 동작: 루틴 관리 ================= */
   function switchRoutine(id) {
@@ -2269,6 +2581,7 @@ const SKILLS = [
       case 'ded': stepperDed(el.dataset.key, Number(el.dataset.d)); break;
       case 'load-demo': loadDemo(); break;
       case 'clear-routine': clearRoutine(); break;
+      case 'routine-reset-all': resetCurrentRoutine(); break;
       case 'export-json': exportJSON(); break;
       case 'import-json': $('#importFile').click(); break;
       case 'export-csv': exportCSV(); break;
@@ -2396,6 +2709,543 @@ const SKILLS = [
     renderAll();
     const initialTab = (window.innerWidth <= 1040 && cur().items.length > 0) ? 'score' : 'entry';
     setMobileTab(initialTab, true);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+/* ===== IJRU 프리스타일 점수계산기 — ⚡ 버튼 채점 · 자동 점수표 =====
+   기존 프리스타일 루틴 계산기(ijru-score-calc.v1)와는 완전히 분리된 저장 공간을 쓴다.
+   - 레벨별 횟수:  ijru-qtap.v1.lv.<레벨>  (레벨당 키 하나)
+   - 되돌리기 기록: ijru-qtap.v1.hist
+   - 미스·브레이크 횟수: ijru-qtap.v1.miss / .brk
+   - P배수(1+P)·Q·M 배수: ijru-qtap.v1.pfactor / .q / .m  (+ .mauto)
+   버튼(3×3)과 점수표(L0.5~L8)는 같은 횟수(counts)를 보며 실시간으로 동기화된다.
+   합계 Σ, D(= Σ ÷ 3), 최종 R(= D × (1+P) × Q × M)을 항상 함께 표시한다. */
+(function () {
+  'use strict';
+
+  var LEVELS = [
+    { id: '0.5', label: '0.5', cents: 12 },
+    { id: '1',   label: '1',   cents: 15 },
+    { id: '2',   label: '2',   cents: 23 },
+    { id: '3',   label: '3',   cents: 34 },
+    { id: '4',   label: '4',   cents: 51 },
+    { id: '5',   label: '5',   cents: 76 },
+    { id: '6',   label: '6',   cents: 114 },
+    { id: '7',   label: '7',   cents: 171 },
+    { id: '8',   label: '8',   cents: 256 }
+  ];
+  var BY_ID = {};
+  LEVELS.forEach(function (lv) { BY_ID[lv.id] = lv; });
+
+  var KEY_PREFIX = 'ijru-qtap.v1.lv.';
+  var HIST_KEY = 'ijru-qtap.v1.hist';
+  var MISS_KEY = 'ijru-qtap.v1.miss';
+  var BRK_KEY = 'ijru-qtap.v1.brk';
+  var P_KEY = 'ijru-qtap.v1.pfactor';
+  var Q_KEY = 'ijru-qtap.v1.q';
+  var M_KEY = 'ijru-qtap.v1.m';
+  var MAUTO_KEY = 'ijru-qtap.v1.mauto';
+  var VIEW_KEY = 'ijru-score-calc.view';
+  var MAX_COUNT = 999;
+  var MAX_DED = 99;
+  var MAX_HIST = 500;
+  var DEFAULT_FACTOR = 1;
+
+  var counts = {};
+  var history = [];
+  var misses = 0;
+  var brks = 0;
+  var pFactor = DEFAULT_FACTOR;  // P배수 (1 + P)
+  var qFactor = DEFAULT_FACTOR;  // Q
+  var mFactor = DEFAULT_FACTOR;  // M
+  var mAuto = true;              // true면 미스·브레이크 횟수로 M을 자동 계산
+  var refs = {};
+  var armedBtn = null;
+  var armTimer = null;
+
+  var scoreEl, dEl, countEl, lastEl, undoBtn, resetBtn, tableResetBtn;
+  var sumScoreEl, sumDEl, sumRSumEl, sumCountEl, quickView, keypadEl, tableBody;
+  var fxDEl, rSubEl, rEl, noteEl, pIn, qIn, mIn;
+  var missBtn, brkBtn, missPctEl, brkPctEl, missBadgeEl, brkBadgeEl;
+
+  function $(id) { return document.getElementById(id); }
+  function pts(cents) { return (cents / 100).toFixed(2); }
+  function round2(v) { return Math.round((Number(v) + 1e-9) * 100) / 100; }
+  function trimPct(p) { return Number(p).toFixed(1).replace(/\.0$/, ''); }
+
+  /* IJRU v5.0.0 미스 감점: 1회 5% · 2회 7.5% · 3회부터 각 10% (누적) */
+  function missDeduction(a) {
+    return 0.05 * Math.min(a, 1) + 0.075 * Math.max(0, Math.min(1, a - 1)) + 0.10 * Math.max(0, a - 2);
+  }
+  /* 브레이크: 회당 5% */
+  function brkDeduction(n) { return 0.05 * n; }
+  function autoM() {
+    return Math.max(0, round2(1 - (missDeduction(misses) + brkDeduction(brks))));
+  }
+  /* 합계(센트) → D = Σ ÷ 3 (소수 둘째 자리 반올림) */
+  function dFromCents(totalCents) { return Math.round(totalCents / 3) / 100; }
+  /* 최종 R = D × (1+P) × Q × M */
+  function rFromD(d) { return Math.max(0, round2(d * pFactor * qFactor * mFactor)); }
+
+  /* ---------- 저장 ---------- */
+  function readNum(key, def, min, max) {
+    var raw = null;
+    try { raw = localStorage.getItem(key); } catch (e) { raw = null; }
+    var n = parseFloat(raw);
+    if (!isFinite(n)) return def;
+    return Math.max(min, Math.min(max, n));
+  }
+  function loadState() {
+    LEVELS.forEach(function (lv) {
+      var raw = null;
+      try { raw = localStorage.getItem(KEY_PREFIX + lv.id); } catch (e) { raw = null; }
+      var n = parseInt(raw, 10);
+      counts[lv.id] = (isFinite(n) && n > 0) ? Math.min(MAX_COUNT, n) : 0;
+    });
+    try {
+      var h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      history = Array.isArray(h) ? h.filter(function (id) { return BY_ID.hasOwnProperty(id) || id === 'miss' || id === 'brk'; }).slice(-MAX_HIST) : [];
+    } catch (e) {
+      history = [];
+    }
+    misses = Math.round(readNum(MISS_KEY, 0, 0, MAX_DED));
+    brks = Math.round(readNum(BRK_KEY, 0, 0, MAX_DED));
+    pFactor = readNum(P_KEY, DEFAULT_FACTOR, 0, 9.99);
+    qFactor = readNum(Q_KEY, DEFAULT_FACTOR, 0, 9.99);
+    mFactor = readNum(M_KEY, DEFAULT_FACTOR, 0, 9.99);
+    var ma = null;
+    try { ma = localStorage.getItem(MAUTO_KEY); } catch (e) { ma = null; }
+    mAuto = ma !== '0';
+    if (mAuto) mFactor = autoM();
+  }
+  function saveLevel(id) {
+    try { localStorage.setItem(KEY_PREFIX + id, String(counts[id] || 0)); } catch (e) { /* noop */ }
+  }
+  function saveHistory() {
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); } catch (e) { /* noop */ }
+  }
+  function saveDeds() {
+    try {
+      localStorage.setItem(MISS_KEY, String(misses));
+      localStorage.setItem(BRK_KEY, String(brks));
+    } catch (e) { /* noop */ }
+  }
+  function saveFactors() {
+    try {
+      localStorage.setItem(P_KEY, String(pFactor));
+      localStorage.setItem(Q_KEY, String(qFactor));
+      localStorage.setItem(M_KEY, String(mFactor));
+      localStorage.setItem(MAUTO_KEY, mAuto ? '1' : '0');
+    } catch (e) { /* noop */ }
+  }
+
+  /* ---------- 초기화 2연속 터치 ---------- */
+  function clearArm() {
+    if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+    if (armedBtn) {
+      armedBtn.classList.remove('armed');
+      armedBtn.textContent = armedBtn.dataset.label || '초기화';
+    }
+    armedBtn = null;
+  }
+  function armOrReset(btn) {
+    if (armedBtn !== btn) {
+      clearArm();
+      armedBtn = btn;
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.classList.add('armed');
+      btn.textContent = '한 번 더 누르면 초기화';
+      armTimer = setTimeout(clearArm, 3000);
+      return;
+    }
+    clearArm();
+    resetAll();
+  }
+  function resetAll() {
+    LEVELS.forEach(function (lv) {
+      counts[lv.id] = 0;
+      saveLevel(lv.id);
+    });
+    history = [];
+    misses = 0;
+    brks = 0;
+    pFactor = DEFAULT_FACTOR;
+    qFactor = DEFAULT_FACTOR;
+    mFactor = DEFAULT_FACTOR;
+    mAuto = true;
+    saveHistory();
+    saveDeds();
+    saveFactors();
+    render();
+    vibrate(18);
+  }
+
+  /* ---------- 화면 ---------- */
+  function lastLabel() {
+    if (!history.length) return '';
+    var tok = history[history.length - 1];
+    if (tok === 'miss') return '최근: 미스 (−' + trimPct(missDeduction(1) * 100) + '%)';
+    if (tok === 'brk') return '최근: 브레이크 (−' + trimPct(brkDeduction(1) * 100) + '%)';
+    var lv = BY_ID[tok];
+    return lv ? '최근: L' + lv.label + ' (+' + pts(lv.cents) + ')' : '';
+  }
+
+  function render(skipInput) {
+    var totalCents = 0;
+    var totalCount = 0;
+
+    LEVELS.forEach(function (lv) {
+      var c = counts[lv.id] || 0;
+      var r = refs[lv.id];
+      totalCount += c;
+      totalCents += lv.cents * c;
+      if (!r) return;
+      r.badge.textContent = String(c);
+      r.key.classList.toggle('has-count', c > 0);
+      r.row.classList.toggle('has-count', c > 0);
+      if (skipInput !== r.num) r.num.value = String(c);
+      r.sub.textContent = pts(lv.cents * c);
+      r.dec.disabled = c <= 0;
+      r.inc.disabled = c >= MAX_COUNT;
+    });
+
+    var sum = pts(totalCents);
+    var d = dFromCents(totalCents);
+    var rVal = rFromD(d);
+    var dStr = d.toFixed(2);
+    var rStr = rVal.toFixed(2);
+
+    scoreEl.textContent = sum;
+    dEl.textContent = dStr;
+    countEl.textContent = totalCount + '개';
+    sumScoreEl.textContent = sum;
+    sumDEl.textContent = dStr;
+    sumRSumEl.textContent = rStr;
+    sumCountEl.textContent = totalCount + '개';
+
+    // 최종 점수 공식 줄
+    if (fxDEl) fxDEl.textContent = dStr;
+    if (pIn && document.activeElement !== pIn) pIn.value = pFactor.toFixed(2);
+    if (qIn && document.activeElement !== qIn) qIn.value = qFactor.toFixed(2);
+    if (mIn && document.activeElement !== mIn) mIn.value = mFactor.toFixed(2);
+    if (rSubEl) rSubEl.textContent = dStr + ' × ' + pFactor.toFixed(2) + ' × ' + qFactor.toFixed(2) + ' × ' + mFactor.toFixed(2) + ' = ' + rStr;
+    if (rEl) rEl.textContent = rStr;
+    if (noteEl) {
+      noteEl.textContent = mAuto
+        ? 'P배수·Q·M 기본값은 모두 1.00 — 기본 상태에서는 최종 점수 R = D 입니다. 미스·브레이크를 누르면 M이 자동 계산됩니다.'
+        : 'M을 직접 입력했습니다 (수동값 유지). 미스·브레이크 버튼을 누르면 M이 자동 계산값으로 바뀝니다.';
+    }
+
+    // 감점(미스·브레이크)
+    var mPct = round2(missDeduction(misses) * 100);
+    var bPct = round2(brkDeduction(brks) * 100);
+    if (missBadgeEl) missBadgeEl.textContent = String(misses);
+    if (brkBadgeEl) brkBadgeEl.textContent = String(brks);
+    if (missPctEl) missPctEl.textContent = '−' + trimPct(mPct) + '%';
+    if (brkPctEl) brkPctEl.textContent = '−' + trimPct(bPct) + '%';
+    if (missBtn) {
+      missBtn.classList.toggle('has-count', misses > 0);
+      missBtn.setAttribute('aria-label', '미스 추가 (1회 5%, 2회 7.5%, 3회부터 각 10%) — 현재 ' + misses + '회');
+    }
+    if (brkBtn) {
+      brkBtn.classList.toggle('has-count', brks > 0);
+      brkBtn.setAttribute('aria-label', '브레이크 추가 (회당 5%) — 현재 ' + brks + '회');
+    }
+
+    var empty = totalCount === 0 && misses === 0 && brks === 0 && history.length === 0 &&
+      pFactor === DEFAULT_FACTOR && qFactor === DEFAULT_FACTOR && mFactor === DEFAULT_FACTOR;
+    undoBtn.disabled = history.length === 0;
+    resetBtn.disabled = empty;
+    tableResetBtn.disabled = empty;
+
+    if (history.length > 0) {
+      lastEl.textContent = lastLabel();
+    } else if (totalCount > 0 || misses > 0 || brks > 0) {
+      lastEl.textContent = '입력됨';
+    } else {
+      lastEl.textContent = '버튼을 눌러 시작';
+    }
+  }
+
+  function vibrate(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* noop */ }
+  }
+  function pulse(el) {
+    if (!el) return;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+    setTimeout(function () { el.classList.remove('pop'); }, 120);
+  }
+  function spawnFloat(el, text) {
+    if (!el || !document.body) return;
+    var rect = el.getBoundingClientRect();
+    var div = document.createElement('div');
+    div.className = 'qt-float';
+    div.textContent = text;
+    div.style.left = (rect.left + rect.width / 2) + 'px';
+    div.style.top = (rect.top + rect.height / 2) + 'px';
+    document.body.appendChild(div);
+    setTimeout(function () { if (div.parentNode) div.parentNode.removeChild(div); }, 560);
+  }
+
+  function pushHistory(tok) {
+    history.push(tok);
+    if (history.length > MAX_HIST) history = history.slice(-MAX_HIST);
+    saveHistory();
+  }
+
+  /* ---------- 동작 ---------- */
+  function onTap(lv, el) {
+    clearArm();
+    var c = counts[lv.id] || 0;
+    if (c >= MAX_COUNT) return;
+    counts[lv.id] = c + 1;
+    pushHistory(lv.id);
+    saveLevel(lv.id);
+    render();
+    pulse(scoreEl);
+    pulse(dEl);
+    pulse(rEl);
+    spawnFloat(el, '+' + pts(lv.cents));
+    vibrate(10);
+  }
+  function step(lvId, d) {
+    var lv = BY_ID[lvId];
+    if (!lv) return;
+    var c = counts[lvId] || 0;
+    var nc = Math.max(0, Math.min(MAX_COUNT, c + d));
+    if (nc === c) return;
+    clearArm();
+    counts[lvId] = nc;
+    if (d > 0) pushHistory(lvId);
+    saveLevel(lvId);
+    render();
+    pulse(scoreEl);
+    pulse(dEl);
+    pulse(rEl);
+    vibrate(d > 0 ? 10 : 8);
+  }
+  function onDed(key, el) {
+    clearArm();
+    if (key === 'miss') {
+      if (misses >= MAX_DED) return;
+      misses += 1;
+      pushHistory('miss');
+    } else if (key === 'brk') {
+      if (brks >= MAX_DED) return;
+      brks += 1;
+      pushHistory('brk');
+    } else {
+      return;
+    }
+    mAuto = true;
+    mFactor = autoM();
+    saveDeds();
+    saveFactors();
+    render();
+    pulse(dEl);
+    pulse(rEl);
+    spawnFloat(el, 'M ' + mFactor.toFixed(2));
+    vibrate(12);
+  }
+  function undo() {
+    clearArm();
+    if (!history.length) return;
+    var tok = history.pop();
+    if (tok === 'miss') {
+      if (misses > 0) misses -= 1;
+      if (mAuto) mFactor = autoM();
+      saveDeds();
+      saveFactors();
+    } else if (tok === 'brk') {
+      if (brks > 0) brks -= 1;
+      if (mAuto) mFactor = autoM();
+      saveDeds();
+      saveFactors();
+    } else if (BY_ID[tok]) {
+      if (counts[tok] > 0) {
+        counts[tok] -= 1;
+        saveLevel(tok);
+      }
+    }
+    saveHistory();
+    render();
+    vibrate(8);
+  }
+
+  /* 요인 입력(P배수·Q·M) */
+  function onFactorInput(t) {
+    var v = parseFloat(t.value);
+    if (t === pIn) { if (isFinite(v)) { pFactor = Math.max(0, Math.min(9.99, v)); saveFactors(); } }
+    else if (t === qIn) { if (isFinite(v)) { qFactor = Math.max(0, Math.min(9.99, v)); saveFactors(); } }
+    else if (t === mIn) { if (isFinite(v)) { mFactor = Math.max(0, Math.min(9.99, v)); mAuto = false; saveFactors(); } }
+    render(t);
+  }
+  function onFactorChange(t) {
+    if (t === pIn) pIn.value = pFactor.toFixed(2);
+    else if (t === qIn) qIn.value = qFactor.toFixed(2);
+    else if (t === mIn) mIn.value = mFactor.toFixed(2);
+    render();
+  }
+
+  /* ---------- 화면 전환 탭 ---------- */
+  function setMode(mode, opts) {
+    mode = mode === 'quick' ? 'quick' : 'calc';
+    document.body.dataset.mode = mode;
+    var q = $('modeTabQuick'), c = $('modeTabCalc');
+    if (q) { q.classList.toggle('active', mode === 'quick'); q.setAttribute('aria-selected', mode === 'quick' ? 'true' : 'false'); }
+    if (c) { c.classList.toggle('active', mode === 'calc'); c.setAttribute('aria-selected', mode === 'calc' ? 'true' : 'false'); }
+    try { sessionStorage.setItem(VIEW_KEY, mode); } catch (e) { /* noop */ }
+    if (!(opts && opts.noScroll) && window.scrollTo) window.scrollTo(0, 0);
+  }
+
+  /* ---------- DOM 구성 ---------- */
+  function buildKeypad() {
+    LEVELS.forEach(function (lv, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'qt-key';
+      btn.id = 'qtKey-' + idx;
+      btn.dataset.lv = lv.id;
+      btn.setAttribute('aria-label', '레벨 ' + lv.label + ', ' + pts(lv.cents) + '점 추가');
+
+      var badge = document.createElement('span');
+      badge.className = 'qt-key-badge';
+      badge.textContent = '0';
+
+      var label = document.createElement('span');
+      label.className = 'qt-key-level';
+      label.textContent = lv.label;
+
+      var p = document.createElement('span');
+      p.className = 'qt-key-pts';
+      p.textContent = '+' + pts(lv.cents);
+
+      btn.appendChild(badge);
+      btn.appendChild(label);
+      btn.appendChild(p);
+      btn.addEventListener('click', function () { onTap(lv, btn); });
+      keypadEl.appendChild(btn);
+
+      refs[lv.id] = { key: btn, badge: badge };
+    });
+  }
+
+  function buildTable() {
+    tableBody.innerHTML = LEVELS.map(function (lv) {
+      return '<tr class="qt-row" data-lv="' + lv.id + '">' +
+        '<th scope="row" class="qt-lv">' + lv.label + '</th>' +
+        '<td class="qt-pts">' + pts(lv.cents) + '</td>' +
+        '<td class="qt-ctrl"><span class="qt-stepper">' +
+          '<button type="button" class="qt-step" data-act="qt-step" data-lv="' + lv.id + '" data-d="-1" aria-label="레벨 ' + lv.label + ' 횟수 감소">−</button>' +
+          '<input type="number" class="qt-num" data-qt-count="' + lv.id + '" inputmode="numeric" pattern="[0-9]*" min="0" max="' + MAX_COUNT + '" step="1" value="0" aria-label="레벨 ' + lv.label + ' 횟수">' +
+          '<button type="button" class="qt-step" data-act="qt-step" data-lv="' + lv.id + '" data-d="1" aria-label="레벨 ' + lv.label + ' 횟수 증가">＋</button>' +
+        '</span></td>' +
+        '<td class="qt-sub">0.00</td>' +
+      '</tr>';
+    }).join('');
+
+    LEVELS.forEach(function (lv) {
+      var tr = tableBody.querySelector('tr[data-lv="' + lv.id + '"]');
+      if (!tr) return;
+      refs[lv.id].row = tr;
+      refs[lv.id].num = tr.querySelector('.qt-num');
+      refs[lv.id].sub = tr.querySelector('.qt-sub');
+      refs[lv.id].dec = tr.querySelector('.qt-step[data-d="-1"]');
+      refs[lv.id].inc = tr.querySelector('.qt-step[data-d="1"]');
+    });
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!el) return;
+      var act = el.dataset.act;
+      if (act === 'app-mode') { setMode(el.dataset.val); return; }
+      if (act === 'qt-step') { step(el.dataset.lv, Number(el.dataset.d) || 0); return; }
+      if (act === 'qt-ded') { onDed(el.dataset.key, el); return; }
+    });
+
+    document.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t === pIn || t === qIn || t === mIn) { onFactorInput(t); return; }
+      if (!t.dataset || !t.dataset.qtCount) return;
+      var lv = t.dataset.qtCount;
+      if (!BY_ID[lv]) return;
+      clearArm();
+      var v = parseInt(t.value, 10);
+      if (!isFinite(v) || v < 0) v = 0;
+      if (v > MAX_COUNT) v = MAX_COUNT;
+      counts[lv] = v;
+      saveLevel(lv);
+      render(t);
+    });
+
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t === pIn || t === qIn || t === mIn) { onFactorChange(t); return; }
+      if (!t.dataset || !t.dataset.qtCount) return;
+      var lv = t.dataset.qtCount;
+      if (!BY_ID[lv]) return;
+      t.value = String(counts[lv] || 0);
+      render(t);
+    });
+
+    undoBtn.addEventListener('click', undo);
+    resetBtn.addEventListener('click', function () { armOrReset(resetBtn); });
+    tableResetBtn.addEventListener('click', function () { armOrReset(tableResetBtn); });
+  }
+
+  function boot() {
+    quickView = $('quickView');
+    if (!quickView) return;
+    keypadEl = $('qtKeypad');
+    tableBody = $('qtTableBody');
+    scoreEl = $('qtScore');
+    dEl = $('qtD');
+    countEl = $('qtCount');
+    lastEl = $('qtLast');
+    undoBtn = $('qtUndo');
+    resetBtn = $('qtReset');
+    tableResetBtn = $('qtTableReset');
+    sumScoreEl = $('qtSumScore');
+    sumDEl = $('qtSumD');
+    sumRSumEl = $('qtSumR');
+    sumCountEl = $('qtSumCount');
+    fxDEl = $('qtFxD');
+    rSubEl = $('qtRSub');
+    rEl = $('qtR');
+    noteEl = $('qtFinalNote');
+    pIn = $('qtP');
+    qIn = $('qtQ');
+    mIn = $('qtM');
+    missBtn = $('qtMiss');
+    brkBtn = $('qtBrk');
+    missPctEl = $('qtMissPct');
+    brkPctEl = $('qtBrkPct');
+    missBadgeEl = $('qtMissBadge');
+    brkBadgeEl = $('qtBrkBadge');
+    if (!keypadEl || !tableBody || !scoreEl || !dEl || !undoBtn || !resetBtn || !tableResetBtn) return;
+
+    buildKeypad();
+    buildTable();
+    loadState();
+    bind();
+    render();
+
+    var mode = 'calc';
+    try {
+      var saved = sessionStorage.getItem(VIEW_KEY);
+      if (saved === 'quick' || saved === 'calc') mode = saved;
+    } catch (e) { /* noop */ }
+    setMode(mode, { noScroll: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
