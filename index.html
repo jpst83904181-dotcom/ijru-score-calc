@@ -524,7 +524,7 @@ body[data-mode="quick"] #quickView { display: block; }
 .qt-key-badge { position: absolute; top: 7px; right: 7px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 850; display: none; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
 .qt-key.has-count .qt-key-badge { display: inline-flex; }
 
-/* 감점 체크: 미스 · 브레이크 */
+/* 감점 체크: 미스 · 브레이크 · 필수 부족(Q) */
 .qt-ded { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .qt-ded-btn { position: relative; min-height: 58px; border-radius: 16px; border: 1.5px solid var(--line2); background: var(--card); color: var(--ink); padding: 8px 10px; display: flex; align-items: center; gap: 7px; box-shadow: var(--shadow-sm); transition: transform 80ms ease, background-color 80ms ease, border-color 120ms ease; touch-action: manipulation; }
 .qt-ded-btn:active { transform: scale(.96); background: var(--card2); }
@@ -535,6 +535,13 @@ body[data-mode="quick"] #quickView { display: block; }
 .qt-ded-badge { min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line2); color: var(--muted); font-size: 13px; font-weight: 850; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
 .qt-ded-btn.has-count .qt-ded-badge { background: var(--danger); border-color: transparent; color: #fff; }
 [data-theme="dark"] .qt-ded-btn.has-count .qt-ded-badge { color: #1a0808; }
+/* 필수 요소 부족(Q): 한 줄 전체를 쓰는 버튼 (390px에서도 글자 잘림 없음) */
+.qt-ded-q { grid-column: 1 / -1; gap: 6px; }
+.qt-ded-q .qt-ded-name small { font-size: 11.5px; }
+.qt-ded-qsub { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.qt-ded-qval { margin-left: auto; flex: none; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qt-ded-q .qt-ded-pct { margin-left: 0; flex: none; }
+.qt-ded-q.has-count .qt-ded-qval { background: var(--card); }
 
 /* 되돌리기 · 초기화 */
 .qt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -617,6 +624,9 @@ body[data-mode="quick"] #quickView { display: block; }
   .qt-final-note { margin-top: 5px; }
   .qt-ded-btn { padding: 7px 8px; gap: 5px; min-height: 54px; }
   .qt-ded-name { font-size: 15px; }
+  .qt-ded-q { gap: 5px; }
+  .qt-ded-qsub { font-size: 11px; }
+  .qt-ded-qval { font-size: 12px; padding: 2px 7px; }
   .qt-step { width: 44px; height: 44px; }
   .qt-num { width: 44px; height: 44px; }
   .qt-table thead th:first-child { width: 38px; }
@@ -713,7 +723,7 @@ body[data-mode="quick"] #quickView { display: block; }
           </label>
           <label class="qt-factor">
             <span class="qt-factor-lbl">Q</span>
-            <input type="number" class="qt-factor-in" id="qtQ" inputmode="decimal" min="0" max="9.99" step="0.01" value="1.00" aria-label="Q 배수, 기본 1.00">
+            <input type="number" class="qt-factor-in" id="qtQ" inputmode="decimal" min="0" max="9.99" step="0.001" value="1.00" aria-label="Q 배수, 기본 1.00 — 직접 입력하면 수동값 유지">
           </label>
           <label class="qt-factor">
             <span class="qt-factor-lbl">M</span>
@@ -729,7 +739,7 @@ body[data-mode="quick"] #quickView { display: block; }
 
       <section class="qt-grid" id="qtKeypad" aria-label="레벨 선택 버튼"></section>
 
-      <section class="qt-ded" aria-label="감점 체크">
+      <section class="qt-ded" aria-label="감점 체크: 미스 · 브레이크 · 필수 부족">
         <button type="button" class="qt-ded-btn qt-ded-miss" id="qtMiss" data-act="qt-ded" data-key="miss" aria-label="미스 추가 (1회 5%, 2회 7.5%, 3회부터 각 10%) — 현재 0회">
           <span class="qt-ded-name">미스 <small>Miss</small></span>
           <span class="qt-ded-pct" id="qtMissPct">−0%</span>
@@ -740,6 +750,13 @@ body[data-mode="quick"] #quickView { display: block; }
           <span class="qt-ded-pct" id="qtBrkPct">−0%</span>
           <span class="qt-ded-badge" id="qtBrkBadge">0</span>
         </button>
+        <button type="button" class="qt-ded-btn qt-ded-q" id="qtQMiss" data-act="qt-ded" data-key="q" aria-label="필수 요소 부족 추가 (개당 2.5% 감소, Q = 1 − 0.025×n) — 현재 0개">
+          <span class="qt-ded-name">필수 부족 <small>(Q)</small></span>
+          <span class="qt-ded-qsub">개당 −2.5%</span>
+          <span class="qt-ded-qval" id="qtQMissVal">Q 1.00</span>
+          <span class="qt-ded-pct" id="qtQMissPct">−0%</span>
+          <span class="qt-ded-badge" id="qtQMissBadge">0</span>
+        </button>
       </section>
 
       <section class="qt-actions">
@@ -747,7 +764,7 @@ body[data-mode="quick"] #quickView { display: block; }
         <button type="button" class="qt-btn qt-btn-reset" id="qtReset" disabled>초기화</button>
       </section>
 
-      <p class="qt-foot">공식 배점: 0.1 × 1.5^레벨 (소수 둘째 자리 반올림) · D = 합계 Σ ÷ 3 · R = D × (1+P) × Q × M</p>
+      <p class="qt-foot">공식 배점: 0.1 × 1.5^레벨 (소수 둘째 자리 반올림) · D = 합계 Σ ÷ 3 · Q = 1 − 0.025×필수 부족 · R = D × (1+P) × Q × M</p>
     </div>
 
     <section class="qt-card" aria-labelledby="qtTableTitle">
@@ -2730,7 +2747,8 @@ const SKILLS = [
    - 레벨별 횟수:  ijru-qtap.v1.lv.<레벨>  (레벨당 키 하나)
    - 되돌리기 기록: ijru-qtap.v1.hist
    - 미스·브레이크 횟수: ijru-qtap.v1.miss / .brk
-   - P(프젠)·Q·M: ijru-qtap.v1.p / .q / .m  (+ .mauto) — 예전 .pfactor 키는 읽지 않는다
+   - 필수 요소 부족 횟수·자동 여부: ijru-qtap.v1.qmiss / .qauto (Q = max(0, 1 − 0.025×n))
+   - P(프젠)·Q·M: ijru-qtap.v1.p / .q / .m  (+ .mauto / .qauto) — 예전 .pfactor 키는 읽지 않는다
    버튼(3×3)과 점수표(L0.5~L8)는 같은 횟수(counts)를 보며 실시간으로 동기화된다.
    합계 Σ, D(= Σ ÷ 3), 최종 R(= D × (1+P) × Q × M)을 항상 함께 표시한다. */
 (function () {
@@ -2758,6 +2776,8 @@ const SKILLS = [
   var Q_KEY = 'ijru-qtap.v1.q';
   var M_KEY = 'ijru-qtap.v1.m';
   var MAUTO_KEY = 'ijru-qtap.v1.mauto';
+  var QMISS_KEY = 'ijru-qtap.v1.qmiss';
+  var QAUTO_KEY = 'ijru-qtap.v1.qauto';
   var VIEW_KEY = 'ijru-score-calc.view';
   var MAX_COUNT = 999;
   var MAX_DED = 99;
@@ -2768,10 +2788,12 @@ const SKILLS = [
   var history = [];
   var misses = 0;
   var brks = 0;
+  var qMisses = 0;               // 필수 요소 부족 개수 (필수 부족 버튼 누른 횟수)
   var pVal = DEFAULT_FACTOR;     // P (프젠) — R = D × (1 + P) × Q × M
   var qFactor = DEFAULT_FACTOR;  // Q
   var mFactor = DEFAULT_FACTOR;  // M
   var mAuto = true;              // true면 미스·브레이크 횟수로 M을 자동 계산
+  var qAuto = true;              // true면 필수 요소 부족 개수로 Q를 자동 계산 (1 − 0.025×n)
   var refs = {};
   var armedBtn = null;
   var armTimer = null;
@@ -2780,6 +2802,7 @@ const SKILLS = [
   var sumScoreEl, sumDEl, sumRSumEl, sumCountEl, quickView, keypadEl, tableBody;
   var fxDEl, rSubEl, rEl, noteEl, pIn, qIn, mIn;
   var missBtn, brkBtn, missPctEl, brkPctEl, missBadgeEl, brkBadgeEl;
+  var qMissBtn, qMissPctEl, qMissBadgeEl, qMissValEl;
 
   function $(id) { return document.getElementById(id); }
   function pts(cents) { return (cents / 100).toFixed(2); }
@@ -2794,6 +2817,19 @@ const SKILLS = [
   function brkDeduction(n) { return 0.05 * n; }
   function autoM() {
     return Math.max(0, round2(1 - (missDeduction(misses) + brkDeduction(brks))));
+  }
+  /* IJRU v5.0.0 필수 요소 부족: 개당 2.5% 감소 → Q = max(0, 1 − 0.025 × n) */
+  function qMissDeduction(n) { return 0.025 * n; }
+  function autoQ(n) {
+    var k = (n === undefined) ? qMisses : n;
+    return Math.max(0, Math.round((1 - 0.025 * k) * 1000) / 1000);
+  }
+  /* Q 표시: 자동 계산 중 필수 부족이 있으면 소수 셋째 자리까지(0.975 · 0.950 · 0.925),
+     그 외에는 1.00 · 0.50 · 0.975 처럼 소수 둘째 자리 기준으로 표시 */
+  function fmtQ(q) {
+    var r = Math.round(q * 1000) / 1000;
+    if (qAuto && qMisses > 0) return r.toFixed(3);
+    return r.toFixed(3).replace(/0$/, '');
   }
   /* 합계(센트) → D = Σ ÷ 3 (소수 둘째 자리 반올림) */
   function dFromCents(totalCents) { return Math.round(totalCents / 3) / 100; }
@@ -2817,19 +2853,26 @@ const SKILLS = [
     });
     try {
       var h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
-      history = Array.isArray(h) ? h.filter(function (id) { return BY_ID.hasOwnProperty(id) || id === 'miss' || id === 'brk'; }).slice(-MAX_HIST) : [];
+      history = Array.isArray(h) ? h.filter(function (id) { return BY_ID.hasOwnProperty(id) || id === 'miss' || id === 'brk' || id === 'q'; }).slice(-MAX_HIST) : [];
     } catch (e) {
       history = [];
     }
     misses = Math.round(readNum(MISS_KEY, 0, 0, MAX_DED));
     brks = Math.round(readNum(BRK_KEY, 0, 0, MAX_DED));
     pVal = readNum(P_KEY, DEFAULT_FACTOR, 0, 9.99);
-    qFactor = readNum(Q_KEY, DEFAULT_FACTOR, 0, 9.99);
+    qMisses = Math.round(readNum(QMISS_KEY, 0, 0, MAX_DED));
     mFactor = readNum(M_KEY, DEFAULT_FACTOR, 0, 9.99);
     var ma = null;
     try { ma = localStorage.getItem(MAUTO_KEY); } catch (e) { ma = null; }
     mAuto = ma !== '0';
     if (mAuto) mFactor = autoM();
+    // Q: .qauto 가 없던 이전 저장값은 .q 가 있으면 수동값으로 보존한다
+    var qa = null, qRaw = null, qStored = DEFAULT_FACTOR;
+    try { qa = localStorage.getItem(QAUTO_KEY); qRaw = localStorage.getItem(Q_KEY); } catch (e) { qa = null; qRaw = null; }
+    qStored = readNum(Q_KEY, DEFAULT_FACTOR, 0, 9.99);
+    if (qa === null) qAuto = !(qRaw !== null && Math.abs(qStored - autoQ(qMisses)) > 1e-9);
+    else qAuto = qa !== '0';
+    qFactor = qAuto ? autoQ(qMisses) : qStored;
   }
   function saveLevel(id) {
     try { localStorage.setItem(KEY_PREFIX + id, String(counts[id] || 0)); } catch (e) { /* noop */ }
@@ -2841,6 +2884,7 @@ const SKILLS = [
     try {
       localStorage.setItem(MISS_KEY, String(misses));
       localStorage.setItem(BRK_KEY, String(brks));
+      localStorage.setItem(QMISS_KEY, String(qMisses));
     } catch (e) { /* noop */ }
   }
   function saveFactors() {
@@ -2849,6 +2893,7 @@ const SKILLS = [
       localStorage.setItem(Q_KEY, String(qFactor));
       localStorage.setItem(M_KEY, String(mFactor));
       localStorage.setItem(MAUTO_KEY, mAuto ? '1' : '0');
+      localStorage.setItem(QAUTO_KEY, qAuto ? '1' : '0');
     } catch (e) { /* noop */ }
   }
 
@@ -2882,10 +2927,12 @@ const SKILLS = [
     history = [];
     misses = 0;
     brks = 0;
+    qMisses = 0;
     pVal = DEFAULT_FACTOR;
     qFactor = DEFAULT_FACTOR;
     mFactor = DEFAULT_FACTOR;
     mAuto = true;
+    qAuto = true;
     saveHistory();
     saveDeds();
     saveFactors();
@@ -2899,6 +2946,7 @@ const SKILLS = [
     var tok = history[history.length - 1];
     if (tok === 'miss') return '최근: 미스 (−' + trimPct(missDeduction(1) * 100) + '%)';
     if (tok === 'brk') return '최근: 브레이크 (−' + trimPct(brkDeduction(1) * 100) + '%)';
+    if (tok === 'q') return '최근: 필수 부족 (−' + trimPct(qMissDeduction(1) * 100) + '%)';
     var lv = BY_ID[tok];
     return lv ? '최근: L' + lv.label + ' (+' + pts(lv.cents) + ')' : '';
   }
@@ -2939,14 +2987,20 @@ const SKILLS = [
     // 최종 점수 공식 줄
     if (fxDEl) fxDEl.textContent = dStr;
     if (pIn && document.activeElement !== pIn) pIn.value = pVal.toFixed(2);
-    if (qIn && document.activeElement !== qIn) qIn.value = qFactor.toFixed(2);
+    if (qIn && document.activeElement !== qIn) qIn.value = fmtQ(qFactor);
     if (mIn && document.activeElement !== mIn) mIn.value = mFactor.toFixed(2);
-    if (rSubEl) rSubEl.textContent = dStr + ' × (1 + ' + pVal.toFixed(2) + ') × ' + qFactor.toFixed(2) + ' × ' + mFactor.toFixed(2) + ' = ' + rStr;
+    if (rSubEl) rSubEl.textContent = dStr + ' × (1 + ' + pVal.toFixed(2) + ') × ' + fmtQ(qFactor) + ' × ' + mFactor.toFixed(2) + ' = ' + rStr;
     if (rEl) rEl.textContent = rStr;
     if (noteEl) {
-      noteEl.textContent = mAuto
-        ? 'P·Q·M 기본값은 모두 1.00 — R = D × (1 + P) × Q × M 으로 계산됩니다. 미스·브레이크를 누르면 M이 자동 계산됩니다.'
-        : 'M을 직접 입력했습니다 (수동값 유지). 미스·브레이크 버튼을 누르면 M이 자동 계산값으로 바뀝니다.';
+      if (mAuto && qAuto) {
+        noteEl.textContent = 'P·Q·M 기본값은 모두 1.00 — R = D × (1 + P) × Q × M 으로 계산됩니다. 미스·브레이크를 누르면 M이 자동 계산됩니다. 필수 부족을 누르면 Q가 자동 계산됩니다.';
+      } else if (!mAuto && qAuto) {
+        noteEl.textContent = 'M을 직접 입력했습니다 (수동값 유지). 미스·브레이크 버튼을 누르면 M이 자동 계산값으로 바뀝니다.';
+      } else if (mAuto && !qAuto) {
+        noteEl.textContent = 'Q를 직접 입력했습니다 (수동값 유지). 필수 부족 버튼을 누르면 Q가 자동 계산값(1 − 0.025×n)으로 바뀝니다.';
+      } else {
+        noteEl.textContent = 'M·Q를 직접 입력했습니다 (수동값 유지). 미스·브레이크·필수 부족 버튼을 누르면 각각 자동 계산값으로 바뀝니다.';
+      }
     }
 
     // 감점(미스·브레이크)
@@ -2964,8 +3018,17 @@ const SKILLS = [
       brkBtn.classList.toggle('has-count', brks > 0);
       brkBtn.setAttribute('aria-label', '브레이크 추가 (회당 5%) — 현재 ' + brks + '회');
     }
+    // 필수 요소 부족(Q)
+    var qMPct = round2(qMissDeduction(qMisses) * 100);
+    if (qMissBadgeEl) qMissBadgeEl.textContent = String(qMisses);
+    if (qMissPctEl) qMissPctEl.textContent = '−' + trimPct(qMPct) + '%';
+    if (qMissValEl) qMissValEl.textContent = 'Q ' + fmtQ(qFactor);
+    if (qMissBtn) {
+      qMissBtn.classList.toggle('has-count', qMisses > 0);
+      qMissBtn.setAttribute('aria-label', '필수 요소 부족 추가 (개당 2.5% 감소, Q = 1 − 0.025×n) — 현재 ' + qMisses + '개' + (qAuto ? '' : ', Q 수동 입력'));
+    }
 
-    var empty = totalCount === 0 && misses === 0 && brks === 0 && history.length === 0 &&
+    var empty = totalCount === 0 && misses === 0 && brks === 0 && qMisses === 0 && history.length === 0 &&
       pVal === DEFAULT_FACTOR && qFactor === DEFAULT_FACTOR && mFactor === DEFAULT_FACTOR;
     undoBtn.disabled = history.length === 0;
     resetBtn.disabled = empty;
@@ -2973,7 +3036,7 @@ const SKILLS = [
 
     if (history.length > 0) {
       lastEl.textContent = lastLabel();
-    } else if (totalCount > 0 || misses > 0 || brks > 0) {
+    } else if (totalCount > 0 || misses > 0 || brks > 0 || qMisses > 0) {
       lastEl.textContent = '입력됨';
     } else {
       lastEl.textContent = '버튼을 눌러 시작';
@@ -3045,21 +3108,29 @@ const SKILLS = [
       if (misses >= MAX_DED) return;
       misses += 1;
       pushHistory('miss');
+      mAuto = true;
+      mFactor = autoM();
     } else if (key === 'brk') {
       if (brks >= MAX_DED) return;
       brks += 1;
       pushHistory('brk');
+      mAuto = true;
+      mFactor = autoM();
+    } else if (key === 'q') {
+      if (qMisses >= MAX_DED) return;
+      qMisses += 1;
+      pushHistory('q');
+      qAuto = true;
+      qFactor = autoQ();
     } else {
       return;
     }
-    mAuto = true;
-    mFactor = autoM();
     saveDeds();
     saveFactors();
     render();
     pulse(dEl);
     pulse(rEl);
-    spawnFloat(el, 'M ' + mFactor.toFixed(2));
+    spawnFloat(el, key === 'q' ? ('Q ' + fmtQ(qFactor)) : ('M ' + mFactor.toFixed(2)));
     vibrate(12);
   }
   function undo() {
@@ -3074,6 +3145,11 @@ const SKILLS = [
     } else if (tok === 'brk') {
       if (brks > 0) brks -= 1;
       if (mAuto) mFactor = autoM();
+      saveDeds();
+      saveFactors();
+    } else if (tok === 'q') {
+      if (qMisses > 0) qMisses -= 1;
+      if (qAuto) qFactor = autoQ();
       saveDeds();
       saveFactors();
     } else if (BY_ID[tok]) {
@@ -3091,13 +3167,13 @@ const SKILLS = [
   function onFactorInput(t) {
     var v = parseFloat(t.value);
     if (t === pIn) { if (isFinite(v)) { pVal = Math.max(0, Math.min(9.99, v)); saveFactors(); } }
-    else if (t === qIn) { if (isFinite(v)) { qFactor = Math.max(0, Math.min(9.99, v)); saveFactors(); } }
+    else if (t === qIn) { if (isFinite(v)) { qFactor = Math.max(0, Math.min(9.99, v)); qAuto = false; saveFactors(); } }
     else if (t === mIn) { if (isFinite(v)) { mFactor = Math.max(0, Math.min(9.99, v)); mAuto = false; saveFactors(); } }
     render(t);
   }
   function onFactorChange(t) {
     if (t === pIn) pIn.value = pVal.toFixed(2);
-    else if (t === qIn) qIn.value = qFactor.toFixed(2);
+    else if (t === qIn) qIn.value = fmtQ(qFactor);
     else if (t === mIn) mIn.value = mFactor.toFixed(2);
     render();
   }
@@ -3242,6 +3318,10 @@ const SKILLS = [
     brkPctEl = $('qtBrkPct');
     missBadgeEl = $('qtMissBadge');
     brkBadgeEl = $('qtBrkBadge');
+    qMissBtn = $('qtQMiss');
+    qMissPctEl = $('qtQMissPct');
+    qMissBadgeEl = $('qtQMissBadge');
+    qMissValEl = $('qtQMissVal');
     if (!keypadEl || !tableBody || !scoreEl || !dEl || !undoBtn || !resetBtn || !tableResetBtn) return;
 
     buildKeypad();
